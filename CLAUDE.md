@@ -41,7 +41,7 @@ bun docs:build                      # static docs → docs/.vitepress/dist
 
 - **`routing/src/index.ts`**: re-exports all of `vue-router` via `export *`, then deliberately overrides `createRouter`/`RouterView`/etc. with its own versions (named exports shadow the star export). The `import './augmentations'` is a side-effect import registering the `declare module 'vue-router'` augmentations — do not remove it.
 - **`http-client`**: consumers must enable `experimentalDecorators`.
-- **`validation`**: the only package with `.vue` SFCs. It type-checks with `vue-tsc` + a package-local TypeScript 5 (vue-tsc is incompatible with the repo-wide TypeScript 7), bundles via `unplugin-vue`, and has `isolatedDeclarations` off (the generated `.vue` exports cannot be annotated).
+- **`validation`**: the only package with `.vue` SFCs. It type-checks with `vue-tsc`, with `typescript` aliased to `typescript-native-bridge` (the classic TypeScript API with the tsgo checker behind it; vue-tsc cannot use the TypeScript 7 package). Pin that alias to an exact version, `bun outdated` does not report new bridge releases. It bundles via `unplugin-vue`, and has `isolatedDeclarations` off (the generated `.vue` exports cannot be annotated).
 
 ## Releases
 

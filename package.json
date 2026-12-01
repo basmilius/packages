@@ -14,7 +14,7 @@
     },
     "devDependencies": {
         "typescript": "^7.0.2",
-        "wrangler": "^4.125.0"
+        "wrangler": "^4.169.1"
     },
     "overrides": {
         "@microsoft/api-extractor": "7.57.1"

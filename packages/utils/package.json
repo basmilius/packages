@@ -48,10 +48,10 @@
         "./*": "./*"
     },
     "devDependencies": {
-        "@types/luxon": "^3.7.5",
-        "@types/node": "^26.2.0",
+        "@types/luxon": "^3.7.6",
+        "@types/node": "^26.6.11",
         "luxon": "^3.7.2",
-        "tsdown": "^0.22.14"
+        "tsdown": "^0.23.7"
     },
     "peerDependencies": {
         "luxon": "^3.7.2"

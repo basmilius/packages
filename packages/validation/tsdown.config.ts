@@ -5,5 +5,5 @@ export default defineConfig({
     entry: ['./src/index.ts'],
     minify: true,
     plugins: [Vue({isProduction: true})],
-    dts: {vue: true}
+    dts: {tsc: {vue: true}}
 });
