@@ -163,6 +163,12 @@ The `depth` (`:modal="1"`, `:modal="2"`, …) controls how many parent records r
 
 `:modal="1"` starts the modal at the `:id` record, and the named-view fallback renders its `overlay` layout; `RequestLayout.vue`'s own `<RouterView>` then renders the `request` child. The same `overlay` view can still be mounted elsewhere for non-modal navigation — the two are independent.
 
+### Navigating inside a modal
+
+A navigation without a `modal` flag from inside an open modal keeps the modal open when the target shares the root matched record. The record that roots the modal stays the same: when the target route is a child or a parent of the current one, the depth grows or shrinks with it. Opening `requests/:id/vacancy/new` from the `requests/:id/vacancy` tab therefore keeps `RequestLayout.vue` as the modal's layout, instead of rendering the tab in its place.
+
+A child route that registers its view under a name other than `default` (for example a form under `modal`) does not render inside the wrapper. Mount it with a named `<RouterView>` at the layout level, through [`useNamedRoute`](/routing/composable/useNamedRoute), which renders it from the modal route while the modal is open.
+
 ## 5. Close modals
 
 The wrapper emits `close` when the user dismisses the modal. The default listener installed by `RouterView` calls `router.back()`. To close imperatively from anywhere:

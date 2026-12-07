@@ -34,6 +34,8 @@ declare function useNamedRoute(name: Ref<string> | string): {
 
 The composable walks the matched chain of [`useRoute`](/routing/composable/useRoute), finds the first record whose `components` map carries the given `name` and `provide`s the matching depth via `viewDepthKey`. Descendant `<RouterView>` instances pick up the depth and resume rendering at the correct matched index.
 
+While a modal is open, `useRoute` returns the background route. When the named view belongs to a record below the record that roots the modal, the wrapper never renders it, so `useNamedRoute` switches to the modal route for it. It then provides that route to its descendants, so their `useRoute()` sees the modal route and `isModal` is `true`.
+
 ## Usage
 
 ```vue

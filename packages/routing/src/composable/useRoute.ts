@@ -1,5 +1,6 @@
 import { computed, inject, shallowRef, unref } from 'vue';
 import { type RouteLocationNormalizedLoaded, useRoute as useVueRoute } from 'vue-router';
+import createRouteProxy from '../internal/createRouteProxy';
 import { isInModalKey, modalContextKey, routeOverrideKey } from '../symbol';
 
 // note: `isModal` comes from the `RouteLocationNormalizedLoaded` augmentation
@@ -42,42 +43,5 @@ export default function (): UseRoute {
 
     const promote = ctx !== null ? ctx.promote : NOOP;
 
-    // note: Proxy (not a Ref) so the object can be used directly in
-    //  templates without auto-unwrapping stripping our extras. All
-    //  route properties flow through `routeRef.value` to keep reactivity
-    //  tracking intact in templates, computeds, and watchers.
-    return new Proxy({} as UseRoute, {
-        get(_target, key) {
-            if (key === 'isModal') {
-                return isModalRef.value;
-            }
-
-            if (key === 'promote') {
-                return promote;
-            }
-
-            return (routeRef.value as unknown as Record<PropertyKey, unknown>)[key];
-        },
-        has(_target, key) {
-            if (key === 'isModal' || key === 'promote') {
-                return true;
-            }
-
-            return key in routeRef.value;
-        },
-        ownKeys(_target) {
-            return [...Reflect.ownKeys(routeRef.value), 'isModal', 'promote'];
-        },
-        getOwnPropertyDescriptor(_target, key) {
-            if (key === 'isModal') {
-                return {configurable: true, enumerable: true, value: isModalRef.value};
-            }
-
-            if (key === 'promote') {
-                return {configurable: true, enumerable: true, value: promote};
-            }
-
-            return Object.getOwnPropertyDescriptor(routeRef.value, key);
-        }
-    });
+    return createRouteProxy(routeRef, isModalRef, promote);
 }

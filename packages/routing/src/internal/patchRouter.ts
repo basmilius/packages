@@ -1,5 +1,5 @@
 import { unref } from 'vue';
-import type { HistoryState, NavigationFailure, RouteLocationOptions, RouteLocationRaw, Router } from 'vue-router';
+import type { HistoryState, NavigationFailure, RouteLocationOptions, RouteLocationRaw, RouteRecordNormalized, Router } from 'vue-router';
 import { readModalState, writeModalState } from './modalState';
 import { setPendingModal } from './pendingModal';
 
@@ -22,6 +22,22 @@ function injectState(to: RouteLocationRaw, backgroundPath: string | null, depth:
     const base = typeof to === 'string' ? null : (to.state ?? null);
 
     return withState(to, writeModalState(base, backgroundPath, depth));
+}
+
+// note: Depth counts up from the deepest matched record, so carrying it over
+//  unchanged to a deeper or shallower route moves the record that roots the
+//  modal: opening a child route of a tab would render the tab as the modal
+//  instead of its layout. When the next route still matches that record at
+//  the same index, the depth is recomputed so the same record stays the root.
+function anchorDepth(currentMatched: readonly RouteRecordNormalized[], nextMatched: readonly RouteRecordNormalized[], depth: number): number {
+    const rootIndex = currentMatched.length - 1 - depth;
+    const root = currentMatched[rootIndex];
+
+    if (rootIndex < 0 || !root || nextMatched[rootIndex]?.path !== root.path) {
+        return depth;
+    }
+
+    return nextMatched.length - 1 - rootIndex;
 }
 
 function readModalFlag(flag: boolean | number | undefined): { open: boolean; depth: number; explicitClose: boolean } {
@@ -70,14 +86,17 @@ export default function patchRouter(router: Router): OriginalNav {
         //  when the target shares the root-matched record (sibling within
         //  the same modal tree), otherwise exit. Depth carries across.
         if (current !== null) {
+            const currentRoute = unref(router.currentRoute);
             const resolved = router.resolve(to);
-            const currentRoot = unref(router.currentRoute).matched[0]?.path;
+            const currentRoot = currentRoute.matched[0]?.path;
             const nextRoot = resolved.matched[0]?.path;
             const sameRoot = !!currentRoot && currentRoot === nextRoot;
 
             setPendingModal(sameRoot);
 
-            return sameRoot ? injectState(to, current.backgroundPath, current.depth) : injectState(to, null);
+            return sameRoot
+                ? injectState(to, current.backgroundPath, anchorDepth(currentRoute.matched, resolved.matched, current.depth))
+                : injectState(to, null);
         }
 
         setPendingModal(false);
