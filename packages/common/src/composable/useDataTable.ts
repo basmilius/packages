@@ -63,6 +63,11 @@ export type UseDataTable<TItem, TFilter> = {
     readonly sort: Ref<DataTableSort | null>;
     readonly total: Ref<number>;
 
+    /**
+     * Fetches the current page again without entering the loading state, so the rows stay
+     * on screen while they update. A failure keeps the rows and leaves `error` untouched.
+     */
+    refresh(): Promise<void>;
     reload(): Promise<void>;
     setPage(num: number): void;
     setPerPage(num: number): void;
@@ -118,6 +123,16 @@ export default function <TItem, TFilter = Record<string, unknown>>(options: UseD
     let latestRequest = 0;
 
     async function fetch(): Promise<void> {
+        await load(false);
+    }
+
+    async function refresh(): Promise<void> {
+        // note(Bas): a refresh would supersede the running load, and a silent failure would
+        //  then leave the rows of the previous query on screen without an error.
+        await load(!unref(loadedIsLoading));
+    }
+
+    async function load(isSilent: boolean): Promise<void> {
         if (unref(isPreloading)) {
             return;
         }
@@ -126,20 +141,26 @@ export default function <TItem, TFilter = Record<string, unknown>>(options: UseD
         const _page = unref(page);
         const _perPage = unref(perPage);
 
-        error.value = null;
+        if (!isSilent) {
+            error.value = null;
+        }
 
         try {
-            const response = await loaded(fetcher)({
+            const query: DataTableQuery<TFilter> = {
                 offset: (_page - 1) * _perPage,
                 limit: _perPage,
                 search: unref(debouncedSearch),
                 filters: filters.value,
                 sort: sort.value
-            });
+            };
+
+            const response = await (isSilent ? fetcher(query) : loaded(fetcher)(query));
 
             if (request !== latestRequest || response === false) {
                 return;
             }
+
+            error.value = null;
 
             if (isFirstLoad.value) {
                 isFirstLoad.value = false;
@@ -160,6 +181,10 @@ export default function <TItem, TFilter = Record<string, unknown>>(options: UseD
 
             if (err instanceof ForbiddenException || err instanceof UnauthorizedException || err instanceof HandledException) {
                 throw err;
+            }
+
+            if (request !== latestRequest || isSilent) {
+                return;
             }
 
             error.value = err;
@@ -215,6 +240,7 @@ export default function <TItem, TFilter = Record<string, unknown>>(options: UseD
         sort,
         total,
 
+        refresh,
         reload: fetch,
         setPage,
         setPerPage,

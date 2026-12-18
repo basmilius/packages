@@ -106,6 +106,16 @@ useDataTable<Order, OrderFilters>({
 
 Seed `filters` (deep-watched) rather than `search` here: mutating `search` is debounced, so it would still trigger an extra fetch shortly after the initial load.
 
+## Refreshing in the background
+
+`reload()` puts the table in its loading state, which suits a user who asks for new data. When the data changes elsewhere, such as a push message or a poll, use `refresh()`. It fetches the same page without touching `isLoading`, so the rows stay on screen and update in place. A failed refresh keeps the rows and leaves `error` as it was; a successful one clears it. While a regular load is still running, `refresh()` behaves like `reload()`.
+
+```ts
+const {refresh} = useDataTable({fetcher});
+
+socket.on('orders_changed', () => refresh());
+```
+
 ## Options
 
 | Option             | Type                              | Description                                                  |
@@ -134,6 +144,7 @@ Seed `filters` (deep-watched) rather than `search` here: mutating `search` is de
 | `search`          | `Ref<string>`                   | Search term; bind to an input, debounced internally  |
 | `filters`         | `Ref<TFilter>`                  | Filter state; mutate directly (deep-watched)         |
 | `sort`            | `Ref<DataTableSort \| null>`    | Active sorting                                       |
+| `refresh()`       | `() => Promise<void>`           | Re-runs the fetcher without the loading state        |
 | `reload()`        | `() => Promise<void>`           | Re-runs the fetcher with the current query           |
 | `setPage(num)`    | `(num: number) => void`         | Imperatively change the page                         |
 | `setPerPage(num)` | `(num: number) => void`         | Imperatively change the page size                    |
