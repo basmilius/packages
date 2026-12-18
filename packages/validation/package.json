@@ -52,7 +52,7 @@
         "@regle/rules": "^1.30.2"
     },
     "devDependencies": {
-        "@flux-ui/components": "^3.13.1",
+        "@flux-ui/components": "^4.0.0-beta.28",
         "@types/luxon": "^3.7.6",
         "luxon": "^3.7.2",
         "tsdown": "^0.23.10",
