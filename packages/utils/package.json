@@ -49,9 +49,9 @@
     },
     "devDependencies": {
         "@types/luxon": "^3.7.6",
-        "@types/node": "^26.6.11",
+        "@types/node": "^26.6.12",
         "luxon": "^3.7.2",
-        "tsdown": "^0.23.7"
+        "tsdown": "^0.23.10"
     },
     "peerDependencies": {
         "luxon": "^3.7.2"

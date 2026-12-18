@@ -13,8 +13,8 @@
         "docs:deploy": "wrangler deploy"
     },
     "devDependencies": {
-        "typescript": "^7.0.2",
-        "wrangler": "^4.169.1"
+        "typescript": "^7.1.2",
+        "wrangler": "^4.176.0"
     },
     "overrides": {
         "@microsoft/api-extractor": "7.57.1"

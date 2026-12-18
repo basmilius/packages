@@ -18,14 +18,14 @@
     },
     "devDependencies": {
         "@types/luxon": "^3.7.6",
-        "@types/node": "^26.6.11",
+        "@types/node": "^26.6.12",
         "luxon": "^3.7.2",
-        "pinia": "^4.1.0",
+        "pinia": "^4.1.1",
         "vitepress": "^1.6.3",
         "vitepress-plugin-example": "^1.6.0",
         "vitepress-plugin-group-icons": "^1.8.2",
         "vitepress-plugin-render": "^1.6.0",
-        "vue": "^3.6.0-rc.17",
-        "vue-router": "^5.6.0"
+        "vue": "^3.6.0-rc.20",
+        "vue-router": "^5.7.6"
     }
 }
